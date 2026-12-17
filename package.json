@@ -1,6 +1,6 @@
 {
   "name": "pirogovx-ui",
-  "version": "0.2.3",
+  "version": "0.2.4",
   "description": "PirogovX UI: warm brown glass cards and stateful device illustrations for Home Assistant",
   "scripts": {
     "build": "vite build",
