@@ -1,21 +1,24 @@
 {
   "name": "pirogovx-ui",
-  "version": "1.0.0",
-  "description": "",
-  "main": "index.js",
+  "version": "0.2.0",
+  "description": "PirogovX UI: warm brown glass cards and stateful device illustrations for Home Assistant",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1",
     "build": "vite build",
-    "check": "tsc --noEmit"
+    "check": "tsc --noEmit",
+    "test": "node test/smoke.mjs",
+    "test:visual": "node test/visual.mjs",
+    "icons:generate": "node scripts/generate-icons.cjs"
   },
   "keywords": [],
   "author": "",
-  "license": "ISC",
+  "license": "MIT",
   "type": "module",
   "dependencies": {
     "lit": "^3.3.3"
   },
   "devDependencies": {
+    "happy-dom": "^21.0.4",
+    "playwright-core": "^1.66.0",
     "typescript": "^7.0.2",
     "vite": "^8.4.4"
   }

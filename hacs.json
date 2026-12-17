@@ -1,1 +1,6 @@
-﻿{"name":"PirogovX UI","render_readme":true,"filename":"pirogovx-ui.js"}
+﻿{
+  "name": "PirogovX UI",
+  "render_readme": true,
+  "filename": "pirogovx-ui.js",
+  "homeassistant": "2026.12.0"
+}

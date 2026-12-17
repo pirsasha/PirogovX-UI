@@ -1,0 +1,26 @@
+﻿<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>PirogovX UI — Demo</title><style>body{margin:0;min-height:100vh;overflow-x:hidden;background:radial-gradient(ellipse at 75% 20%,#3c2923,#211b17 65%,#140f0d);font-family:Inter,Arial,sans-serif;color:#f3eadf}.container{max-width:1180px;padding:24px;margin:auto;box-sizing:border-box;width:100%;min-width:0}.brand{font-size:19px;color:#edc7aa;margin-bottom:24px}.devices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:22px}h3{margin:24px 0 10px;color:#f3eadf}@media(max-width:700px){.container{padding:10px}.devices{grid-template-columns:1fr 1fr;gap:8px}}</style></head><body><main class="container"><div class="brand">PirogovX · Умный дом</div><pirogovx-room-card id="room"></pirogovx-room-card><h3>Устройства · иконки включено/выключено</h3><section id="devices" class="devices"></section></main><script type="module">
+import '/dist/pirogovx-ui.js';
+const states={
+'sensor.demo_temperature':{state:'18.1',attributes:{friendly_name:'Температура'}},
+'sensor.demo_humidity':{state:'29',attributes:{friendly_name:'Влажность'}},
+'sensor.demo_co2':{state:'535',attributes:{friendly_name:'CO₂'}},
+'cover.demo_curtains':{state:'closed',attributes:{current_position:0,supported_features:15}},
+'camera.demo':{state:'idle',attributes:{access_token:'demo'}},
+'light.demo':{state:'on',attributes:{}},
+'switch.kettle':{state:'on',attributes:{}},
+'switch.bath':{state:'off',attributes:{}},
+'switch.aircon':{state:'on',attributes:{}},
+'switch.tv':{state:'off',attributes:{}}
+};
+const api={states,callApi:async()=>[
+[{entity_id:'sensor.demo_temperature',state:'17.8'},{state:'18.2'},{state:'18.1'},{state:'18.7'},{state:'18.1'}],
+[{entity_id:'sensor.demo_humidity',state:'31'},{state:'29'},{state:'32'},{state:'29'}],
+[{entity_id:'sensor.demo_co2',state:'530'},{state:'570'},{state:'550'},{state:'535'}]],
+callService:async(domain,service,data)=>{window.__actions.push({domain,service,data})}}
+window.__actions=[];
+const room=document.querySelector('#room');room.hass=api;room.setConfig({type:'custom:pirogovx-room-card',name:'Спальня',temperature:'sensor.demo_temperature',humidity:'sensor.demo_humidity',co2:'sensor.demo_co2',cover:'cover.demo_curtains',camera:'camera.demo'});
+const devs=[['curtains','cover.demo_curtains','Шторы'],['kettle','switch.kettle','Чайник'],['bathtub','switch.bath','Ванная'],['aircon','switch.aircon','Кондиционер'],['lamp','light.demo','Светильник'],['tv','switch.tv','Телевизор']];
+for(const [device,entity,name] of devs){const c=document.createElement('pirogovx-device-card');c.hass=api;c.setConfig({type:'custom:pirogovx-device-card',entity,device,name});document.querySelector('#devices').appendChild(c)}
+window.__ready=true;
+</script></body></html>
+

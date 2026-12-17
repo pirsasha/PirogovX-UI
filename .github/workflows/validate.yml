@@ -1,0 +1,26 @@
+﻿name: Validate
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - run: npm run check
+      - run: npm run build
+      - run: npm test
+      - name: Validate release asset paths
+        run: |
+          test -f dist/pirogovx-ui.js
+          test -f dist/pirogovx-icons/curtains-open.svg
+          test -f dist/pirogovx-icons/kettle-on.svg
