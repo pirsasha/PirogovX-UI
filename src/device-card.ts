@@ -12,10 +12,15 @@ export class PirogovXDeviceCard extends LitElement{
  @state() private error='';
  setConfig(config:DeviceConfig){if(!config?.entity)throw Error('Для PirogovX Device требуется entity');this.config=config}
  private get stateVal(){return this.config?.entity?this.hass?.states[this.config.entity]?.state:undefined}
- private get active(){return ['open','on','opening','heat','cool','playing'].includes(this.stateVal||'')}
+ private get active(){
+ const state=this.stateVal||'';const domain=this.config?.entity.split('.')[0];
+ if(domain==='climate')return !['off','unavailable','unknown',''].includes(state);
+ if(domain==='media_player')return !['off','unavailable','unknown','standby',''].includes(state);
+ return ['open','on','opening','playing'].includes(state);
+}
  private get controllable(){return this.config&&['cover','light','switch','fan','input_boolean','climate','media_player'].includes(this.config.entity.split('.')[0])}
  private async toggle(){if(!this.hass||!this.config||!this.controllable)return;const [domain]=this.config.entity.split('.');const cmd=domain==='cover'?(this.active?'close_cover':'open_cover'):['climate','media_player'].includes(domain)?(this.active?'turn_off':'turn_on'):'toggle';this.error='';try{await this.hass.callService(domain,cmd,{entity_id:this.config.entity})}catch(e){this.error=e instanceof Error?e.message:String(e)}}
- render(){if(!this.config)return nothing;const c=this.config;const device=c.device||'lamp';const on=this.active;const text=this.stateVal==='unavailable'?'Недоступно':this.stateVal==='unknown'?'Неизвестно':on?'Включено':'Выключено';return html`<div class="card"><img class="art" alt=${c.name||device} src=${deviceIcon(device,on?'on':'off')}><div class="meta"><div class="name">${c.name||this.hass?.states[c.entity]?.attributes?.friendly_name||'Устройство'}</div><div class="state">${text}</div>${this.error?html`<div class="err">${this.error}</div>`:nothing}</div>${this.controllable&&c.show_button!==false?html`<button @click=${this.toggle} ?disabled=${this.stateVal===undefined||this.stateVal==='unavailable'} aria-label="Переключить устройство">${on?'Выключить':'Включить'}</button>`:nothing}</div>`}
+ render(){if(!this.config)return nothing;const c=this.config;const device=c.device||'lamp';const on=this.active;const domain=c.entity.split('.')[0];const text=this.stateVal===undefined||this.stateVal==='unavailable'?'Недоступно':this.stateVal==='unknown'?'Неизвестно':domain==='cover'?(on?'Открыты':'Закрыты'):on?'Включено':'Выключено';return html`<div class="card"><img class="art" alt=${c.name||device} src=${deviceIcon(device,on?'on':'off')}><div class="meta"><div class="name">${c.name||this.hass?.states[c.entity]?.attributes?.friendly_name||'Устройство'}</div><div class="state">${text}</div>${this.error?html`<div class="err">${this.error}</div>`:nothing}</div>${this.controllable&&c.show_button!==false?html`<button @click=${this.toggle} ?disabled=${this.stateVal===undefined||this.stateVal==='unavailable'||this.stateVal==='unknown'} aria-label="Переключить устройство">${domain==='cover'?(on?'Закрыть':'Открыть'):(on?'Выключить':'Включить')}</button>`:nothing}</div>`}
  static getConfigElement(){return document.createElement('pirogovx-device-editor')}
  static getStubConfig():DeviceConfig{return {type:'custom:pirogovx-device-card',entity:'light.test',device:'lamp',name:'Свет'}}
  getCardSize(){return 2}

@@ -2,7 +2,7 @@
 import {customElement, property, state} from 'lit/decorators.js';
 type HAState={state:string;attributes:Record<string,unknown>};
 type HA={states:Record<string,HAState>;callService:(domain:string,service:string,data:Record<string,unknown>)=>Promise<unknown>;callWS:<T>(data:Record<string,unknown>)=>Promise<T>;callApi:<T>(method:string,path:string)=>Promise<T>};
-type Config={type:string;name?:string;temperature?:string;humidity?:string;co2?:string;cover?:string;camera?:string};
+type Config={type:string;name?:string;temperature?:string;humidity?:string;co2?:string;cover?:string;camera?:string;scene_night?:string;scene_morning?:string};
 type HistoryRow={s?:string;state?:string};
 import {deviceIcon} from './icons';
 import './device-card';
@@ -18,9 +18,10 @@ export class PirogovXRoomCard extends LitElement{
  private loading=false;
  private loadedAt=0;
  private timer?:ReturnType<typeof setTimeout>;
+ private poller?:ReturnType<typeof setInterval>;
  setConfig(c:Config){if(!c||(!c.temperature&&!c.humidity&&!c.co2))throw Error('Укажите датчики');this.config=c;this.history={};this.loadedAt=0;this.schedule()}
- connectedCallback(){super.connectedCallback();this.schedule()}
- disconnectedCallback(){super.disconnectedCallback();if(this.timer)clearTimeout(this.timer)}
+ connectedCallback(){super.connectedCallback();this.schedule();this.poller=setInterval(()=>void this.loadHistory(),300000)}
+ disconnectedCallback(){super.disconnectedCallback();if(this.timer)clearTimeout(this.timer);if(this.poller)clearInterval(this.poller)}
  private schedule(){if(this.timer)clearTimeout(this.timer);this.timer=setTimeout(()=>void this.loadHistory(),500)}
  protected updated(changed:Map<string,unknown>){if(changed.has('hass')&&!this.loadedAt&&!this.loading)this.schedule()}
  private async loadHistory(){
@@ -42,7 +43,8 @@ export class PirogovXRoomCard extends LitElement{
  private metric(id:string|undefined,label:string,unit:string,color:string,digits=1){return id?html`<div class="panel metric third"><div class="label"><ha-icon icon=${label==='Температура'?'mdi:thermometer':label==='Влажность'?'mdi:water-percent':'mdi:molecule-co2'}></ha-icon> ${label}</div><div class="value">${format(this.sensor(id),unit,digits)}</div>${this.graph(id,color)}</div>`:nothing}
  private async coverAction(service:string){if(this.hass&&this.config?.cover)await this.hass.callService('cover',service,{entity_id:this.config.cover})}
  private async setCover(e:Event){if(this.hass&&this.config?.cover)await this.hass.callService('cover','set_cover_position',{entity_id:this.config.cover,position:Number((e.target as HTMLInputElement).value)})}
- private comfort(){const t=this.sensor(this.config?.temperature),h=this.sensor(this.config?.humidity),co=this.sensor(this.config?.co2);const issues:string[]=[];if(t!==undefined&&(t<18||t>23))issues.push(t<18?'Прохладно':'Жарко');if(h!==undefined&&(h<40||h>60))issues.push(h<40?'Низкая влажность':'Высокая влажность');if(co!==undefined&&co>=1000)issues.push('Повышен CO₂');return issues.length?issues.join(' · '):'Показатели в выбранных пределах'}
+ private async runScene(entity?:string){if(!entity||!this.hass)return;const domain=entity.split('.')[0];if(domain!=='scene'&&domain!=='script')return;await this.hass.callService(domain,'turn_on',{entity_id:entity})}
+ private comfort(){const t=this.sensor(this.config?.temperature),h=this.sensor(this.config?.humidity),co=this.sensor(this.config?.co2);const issues:string[]=[];if(t===undefined&&h===undefined&&co===undefined)return 'Нет данных датчиков';if(t!==undefined&&(t<18||t>23))issues.push(t<18?'Прохладно':'Жарко');if(h!==undefined&&(h<40||h>60))issues.push(h<40?'Низкая влажность':'Высокая влажность');if(co!==undefined&&co>=1000)issues.push('Повышен CO₂');return issues.length?issues.join(' · '):'Показатели в выбранных пределах'}
  render(){const c=this.config;if(!c)return html`<div class="panel">Настройте PirogovX UI</div>`;const cover=c.cover?this.hass?.states[c.cover]:undefined;const position=Number(cover?.attributes?.current_position??0);const supportsPos=Boolean(Number(cover?.attributes?.supported_features??0)&4);const co=this.sensor(c.co2);return html`
  <header class="head"><ha-icon style="--mdc-icon-size:32px;color:#e6a15c" icon="mdi:bed-king-outline"></ha-icon><div><h2>${c.name||'Спальня'}</h2><div class="muted">Микроклимат и управление</div></div><div class="pill">${co===undefined?'🌿 Микроклимат':co<800?'🟢 CO₂ в норме':co<1200?'🟠 CO₂ повышен':'🔴 CO₂ высокий'}</div></header>
  <div class="grid">
@@ -50,7 +52,7 @@ export class PirogovXRoomCard extends LitElement{
  ${c.camera?html`<section class="panel half"><div class="title">Камера спальни</div><div class="preview">${this.hass?.states[c.camera]?html`<span class="muted">Камера: нет изображения</span><img alt="Камера спальни" @error=${(e:Event)=>(e.currentTarget as HTMLImageElement).style.display='none'} src=${'/api/camera_proxy/'+encodeURIComponent(c.camera)+(this.hass?.states[c.camera]?.attributes?.access_token?'?token='+encodeURIComponent(String(this.hass.states[c.camera].attributes.access_token)):'')}>`:html`<span class="muted">Камера недоступна</span>`}</div></section>`:nothing}
  ${this.metric(c.temperature,'Температура',' °C','#f0a24b')}${this.metric(c.humidity,'Влажность','%','#d2aa8e',0)}${this.metric(c.co2,'Углекислый газ',' ppm','#a5bd77',0)}
  <section class="panel wide"><div class="title">Состояние микроклимата</div><div class="summary"><span>Температура: ${format(this.sensor(c.temperature),' °C')}</span><span>Влажность: ${format(this.sensor(c.humidity),'%',0)}</span><span>CO₂: ${format(co,' ppm',0)}</span></div><div class="note">${this.comfort()}</div></section>
- <section class="panel narrow"><div class="title">Сценарии</div><div class="muted">Сценарии подключим после настройки сущностей</div><div class="scenes"><button disabled>🌙 Ночь</button><button disabled>☀️ Утро</button></div></section>
+ <section class="panel narrow"><div class="title">Сценарии</div>${!c.scene_night&&!c.scene_morning?html`<div class="muted">Добавьте сущности сцен или скриптов в настройках карточки</div>`:nothing}<div class="scenes"><button ?disabled=${!c.scene_night} @click=${()=>this.runScene(c.scene_night)}>🌙 Ночь</button><button ?disabled=${!c.scene_morning} @click=${()=>this.runScene(c.scene_morning)}>☀️ Утро</button></div></section>
  </div>`}
  static getConfigElement(){return document.createElement('pirogovx-room-editor')}
  static getStubConfig():Config{return {type:'custom:pirogovx-room-card',name:'Спальня',temperature:'sensor.spalnia_datchik_klimata_temperatura',humidity:'sensor.spalnia_datchik_klimata_vlazhnost',co2:'sensor.datchik_so_uroven_uglekislogo_gaza',cover:'cover.shtory_curtain',camera:'camera.spalnya'}}
@@ -59,4 +61,4 @@ export class PirogovXRoomCard extends LitElement{
 declare global {interface Window{customCards?:Array<Record<string,unknown>>}}
 window.customCards ||= [];
 window.customCards.push({type:'pirogovx-room-card',name:'PirogovX — Комната',description:'Карточка комнаты в кофейной палитре',preview:true});
-console.info('PirogovX UI v0.2.0 loaded');
+console.info('PirogovX UI v0.2.1 loaded');
