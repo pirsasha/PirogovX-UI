@@ -62,4 +62,4 @@ export class PirogovXRoomCard extends LitElement{
 declare global {interface Window{customCards?:Array<Record<string,unknown>>}}
 window.customCards ||= [];
 window.customCards.push({type:'pirogovx-room-card',name:'PirogovX — Комната',description:'Карточка комнаты в кофейной палитре',preview:true});
-console.info('PirogovX UI v0.2.6 loaded');
+console.info('PirogovX UI v0.2.7 loaded');

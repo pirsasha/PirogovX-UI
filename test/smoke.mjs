@@ -18,7 +18,7 @@ let calls=[];let historyCalls=0;
 const ha={states:{'sensor.temp':{state:'18.1',attributes:{}},'sensor.humidity':{state:'29',attributes:{}},'sensor.co2':{state:'533',attributes:{}},'cover.test':{state:'closed',attributes:{current_position:0,supported_features:15}},'camera.test':{state:'idle',attributes:{access_token:'camera-token'}},'light.test':{state:'on',attributes:{friendly_name:'Настольная лампа'}}},callApi:async(method,url)=>{assert.equal(method,'GET');assert.ok(url.startsWith('history/period/'));historyCalls++;return histories;},callService:async(...a)=>{calls.push(a)}};
 const room=document.createElement('pirogovx-room-card');room.setConfig({type:'custom:pirogovx-room-card',name:'Спальня',temperature:'sensor.temp',humidity:'sensor.humidity',co2:'sensor.co2',cover:'cover.test',camera:'camera.test',scene_night:'scene.night'});room.hass=ha;document.body.appendChild(room);await new Promise(r=>setTimeout(r,700));await room.updateComplete;
 assert.equal(room.shadowRoot.querySelectorAll('svg.graph').length,3,'three live history graphs');
-assert.ok(room.shadowRoot.querySelector('img.deviceart').src.includes('curtains-closed.svg'));
+assert.ok(room.shadowRoot.querySelector('img.deviceart').src.includes('curtains-closed.png'));
 assert.ok(room.shadowRoot.querySelector('img[alt="Камера спальни"]').src.includes('token=camera-token'));
 assert.equal(historyCalls,1);
 assert.ok(room.shadowRoot.querySelector('svg.graph'),'history graph rendered');
