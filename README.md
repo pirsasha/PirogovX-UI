@@ -20,7 +20,7 @@
 
 Для Home Assistant **2026.12+**: добавьте этот репозиторий в Marketplace / HACS как пользовательский репозиторий типа **Dashboard**, установите последний релиз. Файл `pirogovx-ui.zip` содержит и JavaScript, и каталог `pirogovx-icons/`; новая система установки распаковывает оба. Ресурс обычно регистрируется автоматически. **Не загружайте одновременно две копии скрипта** через `/local/` и `/hacsfiles/`.
 
-Ручная установка без HACS: извлеките **содержимое** `pirogovx-ui.zip` в `/config/www/`, чтобы пути стали `/config/www/pirogovx-ui.js` и `/config/www/pirogovx-icons/*.svg`. Добавьте в ресурсы панели `/local/pirogovx-ui.js?v=0.2.5` с типом JavaScript module. После обновления ресурса обновите браузер с очисткой кеша.
+Ручная установка без HACS: извлеките **содержимое** `pirogovx-ui.zip` в `/config/www/`, чтобы пути стали `/config/www/pirogovx-ui.js` и `/config/www/pirogovx-icons/*.svg`. Добавьте в ресурсы панели `/local/pirogovx-ui.js?v=0.2.6` с типом JavaScript module. После обновления ресурса обновите браузер с очисткой кеша.
 
 ## Карточка спальни
 

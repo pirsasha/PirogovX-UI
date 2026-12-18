@@ -7,6 +7,8 @@ for(const key of ['window','document','HTMLElement','Element','Node','Document',
 await import(pathToFileURL(path.resolve('dist/pirogovx-ui.js')).href);
 assert.ok(customElements.get('pirogovx-room-card'));
 assert.ok(customElements.get('pirogovx-device-card'));
+assert.deepEqual(customElements.get('pirogovx-room-card').prototype.getGridOptions(),{columns:12,min_columns:3,rows:'auto'});
+assert.deepEqual(customElements.get('pirogovx-device-card').prototype.getGridOptions(),{columns:6,min_columns:3,rows:'auto'});
 const histories=[
  [{entity_id:'sensor.temp',state:'18.1'},{state:'18.3'},{state:'18.5'}],
  [{entity_id:'sensor.humidity',state:'29'},{state:'30'},{state:'31'}],

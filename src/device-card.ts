@@ -23,6 +23,7 @@ export class PirogovXDeviceCard extends LitElement{
  render(){if(!this.config)return nothing;const c=this.config;const device=c.device||'lamp';const on=this.active;const domain=c.entity.split('.')[0];const text=this.stateVal===undefined||this.stateVal==='unavailable'?'Недоступно':this.stateVal==='unknown'?'Неизвестно':domain==='cover'?(on?'Открыты':'Закрыты'):on?'Включено':'Выключено';return html`<div class="card"><img class="art" alt=${c.name||device} src=${deviceIcon(device,on?'on':'off')}><div class="meta"><div class="name">${c.name||this.hass?.states[c.entity]?.attributes?.friendly_name||'Устройство'}</div><div class="state">${text}</div>${this.error?html`<div class="err">${this.error}</div>`:nothing}</div>${this.controllable&&c.show_button!==false?html`<button @click=${this.toggle} ?disabled=${this.stateVal===undefined||this.stateVal==='unavailable'||this.stateVal==='unknown'} aria-label="Переключить устройство">${domain==='cover'?(on?'Закрыть':'Открыть'):(on?'Выключить':'Включить')}</button>`:nothing}</div>`}
  static getConfigElement(){return document.createElement('pirogovx-device-editor')}
  static getStubConfig():DeviceConfig{return {type:'custom:pirogovx-device-card',entity:'light.test',device:'lamp',name:'Свет'}}
+ getGridOptions(){return {columns:6,min_columns:3,rows:"auto" as const}}
  getCardSize(){return 2}
 }
 (window as unknown as {customCards?:Array<Record<string,unknown>>}).customCards ||= [];
