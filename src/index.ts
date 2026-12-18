@@ -29,11 +29,11 @@ export class PirogovXRoomCard extends LitElement{
  this.loading=true;this.loadedAt=Date.now();const ids=[this.config.temperature,this.config.humidity,this.config.co2].filter((x):x is string=>!!x);
  try{
  const url='history/period/'+encodeURIComponent(new Date(Date.now()-86400000).toISOString())+'?filter_entity_id='+encodeURIComponent(ids.join(','))+'&minimal_response&no_attributes';
- const series=await this.hass.callApi<Array<Array<{entity_id?:string;state?:string}>>>('GET',url);
+ const series=await this.hass.callApi<Array<Array<{entity_id?:string;state?:string;s?:string}>>>('GET',url);
  const next:Record<string,number[]>={};for(const id of ids)next[id]=[];
  for(const entries of series){if(!Array.isArray(entries)||!entries.length)continue;
- const id=entries[0]?.entity_id;if(!id||!Object.hasOwn(next,id))continue;
- for(const row of entries){const raw=row.state;const n=Number(raw);if(raw!==undefined&&raw!==''&&raw!=='unknown'&&raw!=='unavailable'&&Number.isFinite(n))next[id].push(n)}
+ const id=entries.find(row=>row.entity_id)?.entity_id;if(!id||!Object.hasOwn(next,id))continue;
+ for(const row of entries){const raw=row.state??row.s;const n=Number(raw);if(raw!==undefined&&raw!==''&&raw!=='unknown'&&raw!=='unavailable'&&Number.isFinite(n))next[id].push(n)}
  }
  this.history=next;
  }catch(e){this.loadedAt=Date.now();console.warn('PirogovX history unavailable',e)}finally{this.loading=false}
@@ -61,4 +61,4 @@ export class PirogovXRoomCard extends LitElement{
 declare global {interface Window{customCards?:Array<Record<string,unknown>>}}
 window.customCards ||= [];
 window.customCards.push({type:'pirogovx-room-card',name:'PirogovX — Комната',description:'Карточка комнаты в кофейной палитре',preview:true});
-console.info('PirogovX UI v0.2.4 loaded');
+console.info('PirogovX UI v0.2.5 loaded');

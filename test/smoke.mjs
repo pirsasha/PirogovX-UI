@@ -1,4 +1,4 @@
-﻿import {Window} from 'happy-dom';
+import {Window} from 'happy-dom';
 import assert from 'node:assert/strict';
 import {pathToFileURL} from 'node:url';
 import path from 'node:path';
@@ -19,6 +19,8 @@ assert.equal(room.shadowRoot.querySelectorAll('svg.graph').length,3,'three live 
 assert.ok(room.shadowRoot.querySelector('img.deviceart').src.includes('curtains-closed.svg'));
 assert.ok(room.shadowRoot.querySelector('img[alt="Камера спальни"]').src.includes('token=camera-token'));
 assert.equal(historyCalls,1);
+assert.ok(room.shadowRoot.querySelector('svg.graph'),'history graph rendered');
+const roomSparse=document.createElement('pirogovx-room-card');roomSparse.setConfig({type:'custom:pirogovx-room-card',name:'Спальня',temperature:'sensor.temp',humidity:'sensor.humidity',co2:'sensor.co2'});roomSparse.hass={...ha,callApi:async()=>[[{entity_id:'sensor.temp',s:'18.1'},{s:'18.4'}],[{state:'29',entity_id:'sensor.humidity'},{state:'30'}],[{entity_id:'sensor.co2',state:'530'},{state:'540'}]]};document.body.appendChild(roomSparse);await new Promise(r=>setTimeout(r,700));await roomSparse.updateComplete;assert.equal(roomSparse.shadowRoot.querySelectorAll('svg.graph').length,3,'short form history graph support');roomSparse.remove();
 room.shadowRoot.querySelector('button[aria-label="Открыть шторы"]').click();await Promise.resolve();
 assert.equal(calls.at(-1)[1],'open_cover');
 room.shadowRoot.querySelector('.scenes button').click();await Promise.resolve();assert.equal(calls.at(-1)[0],'scene');assert.equal(calls.at(-1)[1],'turn_on');assert.equal(calls.at(-1)[2].entity_id,'scene.night');
